@@ -78,3 +78,14 @@ def test_n_estimators_must_be_positive(bad):
 
     result = CliRunner().invoke(main, ["--n-estimators", str(bad)])
     assert result.exit_code != 0
+
+
+def test_missing_data_path_gives_a_clear_error(tmp_path):
+    from click.testing import CliRunner
+
+    from src.train import main
+
+    missing = tmp_path / "nope.parquet"
+    result = CliRunner().invoke(main, ["--data-path", str(missing)])
+    assert result.exit_code != 0
+    assert "Missing" in result.output and "nope.parquet" in result.output

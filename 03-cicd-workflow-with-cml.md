@@ -123,6 +123,8 @@ The workflow uses the built-in `GITHUB_TOKEN` through `REPO_TOKEN`, which CML us
 
 The `permissions` block keeps the token scoped to what this exercise needs: read the repository contents and write the CML report back to the pull request.
 
+In the repository copy (`.github/workflows/cml.yaml`) each `uses:` line is pinned to a full commit SHA with the tag in a comment (for example `actions/checkout@<sha>  # v6`). A tag can be moved to different code later; a SHA cannot, so a compromised third-party action cannot change what your workflow runs.
+
 The workflow uses separate named steps for dependency installation, data download, training, and reporting. That makes failures easier to locate in the GitHub Actions log.
 
 The `timeout-minutes` setting keeps the pull request check bounded. If the data download, dependency installation, or training step hangs, GitHub stops the job and surfaces the failure in the pull request.
