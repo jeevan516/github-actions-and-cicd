@@ -18,13 +18,14 @@ MODEL_NAME = "green-taxi-trip-duration-xgb"
 DEFAULT_N_ESTIMATORS = 100
 
 
-def load_taxi_data():
-    if not DATA_PATH.exists():
+def load_taxi_data(path=DATA_PATH):
+    path = Path(path)
+    if not path.exists():
         raise click.ClickException(
-            f"Missing {DATA_PATH}. Download the taxi Parquet file with the "
+            f"Missing {path}. Download the taxi Parquet file with the "
             "command in 02-intro-to-dvc.md before training."
         )
-    return pd.read_parquet(DATA_PATH)
+    return pd.read_parquet(path)
 
 
 def calculate_trip_duration_in_minutes(df):
@@ -81,7 +82,8 @@ def configure_mlflow():
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
     if tracking_uri:
         mlflow.set_tracking_uri(tracking_uri)
-    mlflow.set_experiment("green-taxi-trip-duration-xgb")
+    # Defaults to the model name; set MLFLOW_EXPERIMENT_NAME to log elsewhere.
+    mlflow.set_experiment(os.getenv("MLFLOW_EXPERIMENT_NAME", MODEL_NAME))
 
 
 def log_model(pipeline, metrics, params):
@@ -140,9 +142,16 @@ def write_cml_metrics(metrics, params):
     type=click.IntRange(min=1),
     help="Number of boosting rounds for the XGBoost regressor.",
 )
-def main(cml_run, n_estimators):
+@click.option(
+    "--data-path",
+    default=str(DATA_PATH),
+    show_default=True,
+    type=click.Path(dir_okay=False),
+    help="Green Taxi Parquet file to train on (for example another month).",
+)
+def main(cml_run, n_estimators, data_path):
     """Train a Green Taxi trip duration model."""
-    df = load_taxi_data()
+    df = load_taxi_data(data_path)
     configure_mlflow()
 
     params = {"n_estimators": n_estimators}

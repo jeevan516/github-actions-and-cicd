@@ -1,6 +1,6 @@
 # GitHub Actions and CI/CD for ML: project notes
 
-_Last updated: 22 Dec 2026_
+_Last updated: 23 Dec 2026_
 
 ## Project
 **GitHub Actions and CI/CD for Machine Learning** (neuefische bootcamp). How do you check a
@@ -46,9 +46,11 @@ version, and the model's metrics must be visible to reviewers.
 - **Compare with `main` in the CML comment**: train the base branch too and show the change.
 - **Metric gate**: fail the check if test RMSE gets worse by more than a set amount.
 - **DVC pipeline** (`dvc.yaml`) for preprocessing and training, with `dvc repro`.
+- **Integrations**: `--data-path` and `MLFLOW_EXPERIMENT_NAME` make it easy to train other months from a scheduled workflow; point `MLFLOW_TRACKING_URI` at the shared MLflow server from api-ml-deployment and register the model there so the API can serve it; add Dependabot for the SHA-pinned actions.
 
 ## Update log
 - 22 Nov 2026: Completed lessons 1-5 (tests workflow, DVC, CML data check, n_estimators
   experiment, break-and-fix in CI); PR #1 green with CML comment. Repo made public; branch
   protection on `main` (1 approval, both checks required); deck checked as rendered slides.
 - 22 Dec 2026: notes record that branch protection is on (re-applied from closed PR #2; verified with the GitHub API: 1 approval, checks test and train-and-report required).
+- 23 Dec 2026: cleanup — security checks, duplicate code (workflow repeated in guide 03 on purpose), GitHub Actions pinned to commit SHAs, mlflow 3.19 / filelock / pyasn1 / semver / sqlparse / opentelemetry upgraded for CVEs, `--data-path` option and `MLFLOW_EXPERIMENT_NAME` override in `src/train.py`; 8 tests pass. Reported results unchanged.
